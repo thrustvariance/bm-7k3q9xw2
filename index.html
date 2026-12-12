@@ -1,0 +1,93 @@
+<!doctype html><html lang=en><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name=robots content="noindex,nofollow,noarchive,nosnippet,noimageindex"><meta name=referrer content=no-referrer><meta name=color-scheme content=light><meta name=theme-color content="#ffffff">
+<title>·</title><link rel=icon href="data:,">
+<style>
+:root{--ink:#0f1330;--navy:#141c6b;--acc:#3c4bd8;--mute:#6b6f84;--e:cubic-bezier(.16,1,.3,1)}
+html,body{margin:0;height:100%;background:#fff;overflow:hidden}
+body{display:grid;place-items:center;color:var(--ink);font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;background:radial-gradient(120% 90% at 50% 46%,#fff 0,#fcfcfe 55%,#f3f4fa 100%)}
+canvas{position:fixed;inset:0;width:100%;height:100%;transition:transform 1s var(--e),opacity .9s ease}
+main{position:relative;display:flex;flex-direction:column;align-items:center;gap:22px;padding:24px;transition:opacity .45s ease,transform .8s var(--e)}
+.mk{width:10px;height:10px;background:var(--navy);transform:rotate(45deg)}
+h1{margin:0;font:italic 400 clamp(30px,6vw,40px)/1 'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;letter-spacing:-.01em;color:var(--navy)}
+.sub{margin:-12px 0 0;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+form{position:relative;width:min(340px,84vw)}
+.f{display:flex;align-items:center;height:52px;border-radius:999px;background:rgba(255,255,255,.86);border:1px solid rgba(20,28,107,.14);box-shadow:0 1px 2px rgba(10,14,50,.05),0 18px 50px -20px rgba(10,14,50,.28);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:border-color .2s,box-shadow .3s var(--e)}
+.f:focus-within{border-color:rgba(20,28,107,.4);box-shadow:0 1px 2px rgba(10,14,50,.05),0 18px 50px -20px rgba(10,14,50,.28),0 0 0 6px rgba(60,75,216,.14)}
+input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;padding:0 0 0 22px;font:16px system-ui,sans-serif;color:var(--ink);letter-spacing:.1em}
+input::placeholder{letter-spacing:.02em;color:var(--mute);font:italic 16px 'Iowan Old Style',Palatino,Georgia,serif}
+button{flex:none;width:40px;height:40px;margin-right:6px;border:0;border-radius:50%;background:var(--navy);color:#fff;cursor:pointer;display:grid;place-items:center;transition:transform .25s var(--e),background .2s}
+button:hover{transform:translateX(2px)}button:disabled{cursor:default}
+button svg{width:16px;height:16px}
+button:focus-visible,input:focus-visible{outline:none}
+button:focus-visible{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--acc)}
+.busy button svg{display:none}.busy button::after{content:"";width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#m{position:absolute;left:0;right:0;top:64px;margin:0;text-align:center;font:italic 14px 'Iowan Old Style',Palatino,Georgia,serif;color:var(--mute);min-height:1.4em;transition:color .2s}
+.no .f{border-color:rgba(155,44,74,.45);animation:sh .42s cubic-bezier(.36,.07,.19,.97)}.no #m{color:#8e2b47}
+@keyframes sh{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.go main{opacity:0;transform:scale(.96)}.go canvas{transform:scale(1.18);opacity:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id=c aria-hidden=true></canvas>
+<main><div class=mk aria-hidden=true></div><h1>Bookmarks</h1><p class=sub>a private atlas</p>
+<form id=f autocomplete=off><label class=sr for=p>password</label><div class=f>
+<input id=p type=password placeholder="password" autocomplete=current-password autofocus aria-describedby=m>
+<button id=b type=submit aria-label="open"><svg viewBox="0 0 16 16" aria-hidden=true><path d="M3 8h9M8.5 4l4 4-4 4" fill=none stroke=currentColor stroke-width=1.6 stroke-linecap=round stroke-linejoin=round /></svg></button></div>
+<p id=m role=status aria-live=polite></p></form></main>
+<script>
+(()=>{const $=i=>document.getElementById(i),ITER=600000,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* a generic star chart: fixed seed, nothing derived from any bookmark */
+const cv=$('c'),g=cv.getContext('2d');let W,H,D,S=[],L=[],load=0,t0=performance.now(),glow=0,raf;
+let s=7;const rnd=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+for(let i=0;i<620;i++){const a=rnd()*6.283,r=Math.pow(rnd(),.55)*1.25;S.push([a,r,Math.pow(rnd(),3)*1.8+.35,rnd()*6.28,rnd()])}
+for(let k=0;k<9;k++){const b=S.filter(q=>q[2]>1.2)[k*3+2];let p=b;for(let j=0;j<4;j++){const n=S.filter(q=>q!==p&&q[2]>.9).sort((x,y)=>dd(p,x)-dd(p,y))[1+j%2];L.push([p,n]);p=n}}
+function dd(p,q){return (p[1]*Math.cos(p[0])-q[1]*Math.cos(q[0]))**2+(p[1]*Math.sin(p[0])-q[1]*Math.sin(q[0]))**2}
+function size(){if(dead)return;D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;g.setTransform(D,0,0,D,0,0);draw()}
+function draw(){const t=(performance.now()-t0)/1000,rot=RM?0:t*.006,cx=W/2,cy=H/2,R=Math.min(W,H)*.46,X=q=>cx+q[1]*R*Math.cos(q[0]+rot),Y=q=>cy+q[1]*R*Math.sin(q[0]+rot);
+ g.clearRect(0,0,W,H);g.lineWidth=1;g.strokeStyle='rgba(20,28,107,.06)';
+ for(let r=1;r<=6;r++){g.beginPath();g.arc(cx,cy,R*r/6.2,0,7);g.stroke()}
+ g.beginPath();for(let d=0;d<24;d++){const a=d/24*6.283+rot;g.moveTo(cx+R*.16*Math.cos(a),cy+R*.16*Math.sin(a));g.lineTo(cx+R*.97*Math.cos(a),cy+R*.97*Math.sin(a))}g.stroke();
+ g.strokeStyle='rgba(20,28,107,.2)';g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();g.beginPath();for(let d=0;d<72;d++){const a=d/72*6.283+rot,l=d%6?4:9;g.moveTo(cx+R*Math.cos(a),cy+R*Math.sin(a));g.lineTo(cx+(R-l)*Math.cos(a),cy+(R-l)*Math.sin(a))}g.stroke();
+ if(load>0){g.strokeStyle='rgba(60,75,216,'+((load<1?.55:.3)*(1-glow))+')';g.lineWidth=1.4;g.beginPath();g.arc(cx,cy,R+5,-1.5708,-1.5708+6.283*load);g.stroke()}
+ g.strokeStyle='rgba(20,28,107,'+(.13+.25*glow)+')';g.lineWidth=.8;g.beginPath();for(const [p,q] of L){g.moveTo(X(p),Y(p));g.lineTo(X(q),Y(q))}g.stroke();
+ for(const q of S){const x=X(q),y=Y(q);if(x<-5||y<-5||x>W+5||y>H+5)continue;const c=Math.hypot(x-cx,y-cy)/R,f=Math.min(1,c*2.2);
+  const tw=RM?1:.75+.25*Math.sin(t*(.6+q[4])+q[3]),a=(.12+.5*f*q[4])*tw+glow*.4;g.fillStyle='rgba(27,35,112,'+Math.min(1,a)+')';g.beginPath();g.arc(x,y,q[2]*(1+glow*.6),0,7);g.fill()}
+}
+let dead=0;function loop(){if(dead)return;draw();if(!RM&&!document.hidden)raf=setTimeout(()=>requestAnimationFrame(loop),40)}
+addEventListener('resize',size);document.addEventListener('visibilitychange',()=>{clearTimeout(raf);loop()});size();loop();
+/* the encrypted page starts downloading at once; the ring above fills as it arrives */
+let blobP;const getBlob=()=>blobP=(async()=>{const r=await fetch('bm.bin',{cache:'no-cache'});if(!r.ok)throw new Error('fetch');const n=+r.headers.get('content-length')||0;
+ if(!r.body||!n){load=1;return new Uint8Array(await r.arrayBuffer())}const rd=r.body.getReader(),out=new Uint8Array(n);let o=0;
+ for(;;){const {done,value}=await rd.read();if(done)break;if(o+value.length>n)return new Uint8Array(await new Response(new Blob([out.slice(0,o),value])).arrayBuffer());out.set(value,o);o+=value.length;load=o/n;if(RM)draw()}return out.slice(0,o)})();
+getBlob().catch(()=>{});
+/* while the password is typed, warm the browser cache with the public search models, so meaning search is ready soon after unlock.
+   Generic public files only; skipped on data-saver or slow connections. The page picks these up (window.__bmPF) instead of downloading twice. */
+const HF='https://huggingface.co/',TF='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1',PF=window.__bmPF={};
+const M=[['Snowflake/snowflake-arctic-embed-s',['config.json','tokenizer.json','tokenizer_config.json','onnx/model_quantized.onnx']],
+ ['onnx-community/embeddinggemma-300m-ONNX',['config.json','tokenizer.json','tokenizer_config.json','onnx/model_q4.onnx','onnx/model_q4.onnx_data']]];
+const idle=new Promise(r=>(window.requestIdleCallback||setTimeout)(r,{timeout:600}));
+const ok=()=>{const cn=navigator.connection||{};return !(cn.saveData||/2g|3g/.test(cn.effectiveType||''))&&'caches' in window};
+let chain=idle;if(ok())idle.then(()=>{fetch(TF,{mode:'cors'}).catch(()=>{});['ort-wasm-simd-threaded.jsep.wasm','ort-wasm-simd-threaded.jsep.mjs'].forEach(f=>fetch(TF+'/dist/'+f,{mode:'cors'}).catch(()=>{}))});
+/* one model after the other: the small one first, so meaning search starts as early as possible */
+const LITE=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||(navigator.deviceMemory&&navigator.deviceMemory<=4)||(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<760)||/lite/.test(location.hash);
+/* phones: only the 34 MB quick model; files stream straight into the cache (never held in page memory) */
+for(const [repo,fs] of (LITE?M.slice(0,1):M)){const st=PF[repo]={l:0,t:0};st.p=chain=chain.then(async()=>{if(!ok())return;const c=await caches.open('transformers-cache');
+ for(const f of fs){const u=HF+repo+'/resolve/main/'+f;if(await c.match(u))continue;const r=await fetch(u);if(!r.ok)continue;st.t+=+r.headers.get('content-length')||0;
+  const body=r.body&&window.TransformStream?r.body.pipeThrough(new TransformStream({transform(ch,ctl){st.l+=ch.length;ctl.enqueue(ch)}})):await r.blob();
+  await c.put(u,new Response(body,{headers:{'content-type':r.headers.get('content-type')||'application/octet-stream'}}))}}).catch(()=>{})}
+
+async function key(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:ITER,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt'])}
+async function open(pw){const blob=await blobP.catch(()=>getBlob());const salt=blob.slice(0,16),iv=blob.slice(16,28),ct=blob.slice(28);
+ const k=await key(pw,salt);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv},k,ct);
+ return new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
+const f=$('f'),m=$('m'),p=$('p'),b=$('b');
+p.addEventListener('input',()=>{if(f.classList.contains('no')){f.classList.remove('no');m.textContent=''}});
+f.addEventListener('submit',async e=>{e.preventDefault();if(!p.value)return p.focus();f.classList.remove('no');f.classList.add('busy');b.disabled=true;m.textContent='opening…';
+ try{const html=await open(p.value);try{sessionStorage.setItem('bmk',p.value)}catch(_){}
+  m.textContent='';const go=()=>{dead=1;clearTimeout(raf);blobP=null;S=L=null;document.open();document.write(html);document.close()};
+  if(RM)return go();const t1=performance.now();(function rise(){glow=Math.min(1,(performance.now()-t1)/420);draw();if(glow<1)requestAnimationFrame(rise);else{document.body.classList.add('go');setTimeout(go,560)}})()}
+ catch(err){f.classList.remove('busy');b.disabled=false;void f.offsetWidth;f.classList.add('no');m.textContent=err.name!=='OperationError'?'The atlas could not be fetched. Check the connection and try again.':'That isn’t it. Try again.';p.select()}});
+})();</script></body></html>
